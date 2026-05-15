@@ -67,7 +67,8 @@ fun MainScreen(
         if (selectedItem == 0) {
             Column(
                 verticalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier
+                    .padding(innerPadding)
                     .background(color = Color.Transparent)
             ) {
                 if (toDos.isEmpty()) {
@@ -78,7 +79,7 @@ fun MainScreen(
 
                 CurrentDayToDoList(
                     toDos = toDos,
-                    onCheckedChange = onCheckedChange,
+                    onCheckedChange = { toDo, checked -> onCheckedChange(toDo, checked) },
                     onFabClick = onFabClick,
                     onDeleteClick = { id -> onDeleteClick(id) },
                     onEditClick = { toDo -> onEditClick(toDo) }

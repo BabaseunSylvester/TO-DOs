@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +22,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.to_dos.data.Task
-import kotlin.collections.emptyList
 import kotlin.collections.listOf
 
 enum class Routes {
@@ -34,19 +35,27 @@ fun NavigationComposable(
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
-    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis().plus(3600000))
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = System.currentTimeMillis().plus(3600000)
+    )
     val selectedDate = datePickerState.selectedDateMillis?.plus(3600000)
     val appViewModel = viewModel<AppViewModel>(factory = AppViewModel.Factory)
+
+    LaunchedEffect(selectedDate) {
+        appViewModel.onDateChange(selectedDate)
+    }
+
     val currentListState = appViewModel.currentTasksListState.collectAsState().value
-    //val selectedDateState = appViewModel.selectedDateState.collectAsState().value
-    val datedListState = appViewModel.getDatedTasksList(selectedDate).collectAsState().value
-    //val tasksProgressState = appViewModel.tasksProgressState.collectAsState().value
+    val datedListState = appViewModel.datedTasksList.collectAsState().value
 
     val checkedTasksState = appViewModel.checkedTasksState.collectAsState().value
     val allTasksState = appViewModel.allTasksState.collectAsState().value
 
-    val datedCheckedTasksState = appViewModel.getDatedCheckedCount(selectedDate).collectAsState().value
-    val datedAllTasksState = appViewModel.getDatedAllCount(selectedDate).collectAsState().value
+    val datedCheckedTasksState =
+        appViewModel.datedCheckedCount.collectAsState().value
+    val datedAllTasksState = appViewModel.datedTasksCount.collectAsState().value
+
+//    val progress by rememberSaveable { derivedStateOf { if (allTasksState.allTasks == 0) 0 else 100 * checkedTasksState.checkedTasks / allTasksState.allTasks } }
 
 
     var x by rememberSaveable { mutableStateOf(listOf<Task>()) }
@@ -66,13 +75,19 @@ fun NavigationComposable(
         enterTransition = {
             slideIntoContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Right,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
             )
         },
         exitTransition = {
             slideOutOfContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
             )
         },
         modifier = modifier.fillMaxSize()
@@ -81,19 +96,18 @@ fun NavigationComposable(
             MainScreen(
                 toDos = currentListState.tasks,
                 datePickerState = datePickerState,
-                progress = if (allTasksState.allTasks == 0) 0 else 100*checkedTasksState.checkedTasks/allTasksState.allTasks,
+                progress = if (allTasksState.allTasks == 0) 0 else 100 * checkedTasksState.checkedTasks / allTasksState.allTasks,
                 onCheckedChange = { task, checked ->
                     appViewModel.onCheckedStateChange(task, checked)
                 },
                 onFabClick = { navController.navigate(Routes.CreateToDoScreen.name) },
                 onDateButtonClick = {
-                    // appViewModel.updateSelectedDate(selectedDate)
                     x = datedListState.tasks
                     y = datedCheckedTasksState.checkedState
                     z = datedAllTasksState.allTasks
                     navController.navigate(Routes.DatedTasksScreen.name)
                 },
-                onDeleteClick = {id -> appViewModel.deleteTask(id)},
+                onDeleteClick = { id -> appViewModel.deleteTask(id) },
                 onEditClick = { toDo ->
                     currentEdit = toDo
                     currentEditState.title = currentEdit.name
@@ -138,7 +152,7 @@ fun NavigationComposable(
         composable(route = Routes.DatedTasksScreen.name) {
             DatedTasksScreen(
                 toDos = x,
-                progress = if (z == 0) 0 else 100*y/z,
+                progress = if (z == 0) 0 else 100 * y / z,
                 onAddToTodayClick = { title, detail ->
                     appViewModel.addToCurrentDay(title, detail)
                 }

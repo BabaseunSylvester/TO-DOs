@@ -1,6 +1,7 @@
 package com.example.to_dos.ui
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -201,7 +202,7 @@ fun DatedToDoListItem(
             }
         }
 
-        if (expandState) {
+        AnimatedVisibility(expandState) {
             Text(
                 text = toDo.detail,
                 textAlign = TextAlign.Center,

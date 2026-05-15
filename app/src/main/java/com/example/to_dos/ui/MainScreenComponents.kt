@@ -1,5 +1,6 @@
 package com.example.to_dos.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -44,7 +45,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -112,7 +115,9 @@ fun TasksProgressComposable(
             .fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp)
         ) {
             CurrentDateComposable()
 
@@ -150,17 +155,19 @@ fun CurrentDayToDoList(
                 )
             }
         },
-        modifier = modifier.fillMaxSize().clip(RoundedCornerShape(bottomEndPercent = 15))
+        modifier = modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(bottomEndPercent = 15))
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxHeight()
                 .padding(innerPadding)
         ) {
-            items(toDos) {
+            items(toDos) { toDo ->
                 ToDoListItem(
-                    toDo = it,
-                    onCheckedChange = onCheckedChange,
+                    toDo = toDo,
+                    onCheckedChange = { toDo, checked -> onCheckedChange(toDo, checked) },
                     onDeleteClick = { id -> onDeleteClick(id) },
                     onEditClick = { toDo -> onEditClick(toDo) }
                 )
@@ -193,6 +200,8 @@ fun ToDoListItem(
         label = "elevation"
     )
 
+    val checked = toDo.completed
+
     Column(
         verticalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
@@ -208,8 +217,8 @@ fun ToDoListItem(
                 }
         ) {
             Checkbox(
-                checked = toDo.completed,
-                onCheckedChange = { onCheckedChange(toDo, it) }
+                checked = checked,
+                onCheckedChange = { onCheckedChange(toDo, !checked) }
             )
 
 
@@ -278,7 +287,7 @@ fun ToDoListItem(
             }
         }
 
-        if (expandState) {
+        AnimatedVisibility(expandState) {
             Text(
                 text = toDo.detail,
                 textAlign = TextAlign.Center,

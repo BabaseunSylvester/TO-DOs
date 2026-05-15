@@ -14,6 +14,7 @@ import com.example.to_dos.ToDoApplication
 import com.example.to_dos.data.Task
 import com.example.to_dos.data.TasksRepository
 import com.example.to_dos.data.previewList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,20 +22,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.OptIn
 
 class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
-    val currentDate = System.currentTimeMillis().plus(3600000)
-
+    private val currentDate = System.currentTimeMillis().plus(3600000)
+    private val selectedDate = MutableStateFlow<Long?>(null)
 
 
     private val _currentEditState = MutableStateFlow(CurrentEdit())
     val currentEditState = _currentEditState.asStateFlow()
-
 
 
     private val _titleState = MutableStateFlow(TitleState())
@@ -46,7 +48,9 @@ class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
 
 
-
+    fun onDateChange(date: Long?) {
+        selectedDate.value = date
+    }
 
 
     fun onTitleChange(newValue: String) {
@@ -89,7 +93,7 @@ class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
 
     val currentTasksListState: StateFlow<CurrentListState> =
-        tasksRepository.getAllTasks(System.currentTimeMillis().plus(3600000))
+        tasksRepository.getAllTasks(currentDate)
             .map {
                 CurrentListState(it)
             }
@@ -100,14 +104,15 @@ class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
     /**private val y = MutableStateFlow(DatedListState())
     var x = y.asStateFlow()*/
 
-    fun getDatedTasksList(date: Long?) =
-
-            tasksRepository.getAllTasks(date)
-                .filterNotNull()
-                .map {
-                    DatedListState(it)
-                }
-                .stateIn(viewModelScope, SharingStarted.Eagerly, DatedListState())
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val datedTasksList: StateFlow<DatedListState> = selectedDate
+        .flatMapLatest { date -> tasksRepository.getAllTasks(date) }
+        .map { DatedListState(it) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            DatedListState()
+        )
 
        /** y.update {
             it.copy(x.value.tasks)
@@ -182,22 +187,26 @@ class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
 
 
-    fun getDatedCheckedCount(date: Long?) = tasksRepository.getCheckedTasksCount(date)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val datedCheckedCount: StateFlow<CheckedDatedTasksState> = selectedDate
+        .flatMapLatest { date -> tasksRepository.getCheckedTasksCount(date) }
         .map { CheckedDatedTasksState(it) }
         .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = CheckedDatedTasksState()
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            CheckedDatedTasksState()
         )
 
 
 
-    fun getDatedAllCount(date: Long?) = tasksRepository.getAllTasksCount(date)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val datedTasksCount: StateFlow<AllDatedTasksState> = selectedDate
+        .flatMapLatest { date -> tasksRepository.getAllTasksCount(date) }
         .map { AllDatedTasksState(it) }
         .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = AllDatedTasksState()
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            AllDatedTasksState()
         )
 
 
