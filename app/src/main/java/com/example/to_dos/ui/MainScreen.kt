@@ -1,5 +1,11 @@
 package com.example.to_dos.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideIn
+import androidx.compose.animation.slideOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.to_dos.data.Task
 import com.example.to_dos.data.previewList
@@ -64,7 +71,11 @@ fun MainScreen(
             )
         }
     ) { innerPadding ->
-        if (selectedItem == 0) {
+        AnimatedVisibility(
+            selectedItem == 0,
+            enter = slideIn(initialOffset = { IntOffset(1200,10) }),
+            exit = slideOut(targetOffset = { IntOffset(1200,0) })
+        ) {
             Column(
                 verticalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
@@ -85,7 +96,13 @@ fun MainScreen(
                     onEditClick = { toDo -> onEditClick(toDo) }
                 )
             }
-        }else {
+        }
+
+        AnimatedVisibility (
+            selectedItem != 0,
+            enter = slideIn(initialOffset = { IntOffset(1200,1200) }),
+            exit = slideOut(targetOffset = { IntOffset(1200,1200) })
+        ) {
             Column(
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier

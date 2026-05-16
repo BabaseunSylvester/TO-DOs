@@ -23,12 +23,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerFormatter
 import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,6 +41,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
@@ -61,6 +67,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -234,7 +241,9 @@ fun ToDoListItem(
                     Text(
                         text = toDo.name,
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        color = if (checked) Color.Gray else Color.Unspecified,
+                        textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None
                     )
 
                     Spacer(modifier = Modifier.weight(1f))
@@ -248,6 +257,7 @@ fun ToDoListItem(
                 Icon(
                     painter = if (expandState) painterResource(R.drawable.icons8_collapse_arrow_50) else painterResource(R.drawable.icons8_expand_arrow_50),
                     contentDescription = null,
+                    tint = if (checked) Color.Gray else LocalContentColor.current,
                     modifier = Modifier.size(50.dp)
                 )
             }
@@ -258,6 +268,7 @@ fun ToDoListItem(
                 Icon(
                     painter = painterResource(R.drawable.icons8_menu_vertical_50),
                     contentDescription = null,
+                    tint = if (checked) Color.Gray else LocalContentColor.current,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -291,6 +302,7 @@ fun ToDoListItem(
             Text(
                 text = toDo.detail,
                 textAlign = TextAlign.Center,
+                color = if (checked) Color.Gray else Color.Unspecified,
                 modifier = Modifier
                     .padding(8.dp)
                     .fillMaxWidth()

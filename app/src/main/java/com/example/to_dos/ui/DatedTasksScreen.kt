@@ -25,6 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -42,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -155,6 +157,8 @@ fun DatedToDoListItem(
                 Text(
                     text = toDo.name,
                     fontSize = 20.sp,
+                    color = if (toDo.completed) Color.Gray else Color.Unspecified,
+                    textDecoration = if (toDo.completed) TextDecoration.LineThrough else TextDecoration.None,
                     fontWeight = FontWeight.Medium
                 )
 
@@ -167,6 +171,7 @@ fun DatedToDoListItem(
                 Icon(
                     painter = if (expandState) painterResource(R.drawable.icons8_collapse_arrow_50) else painterResource(R.drawable.icons8_expand_arrow_50),
                     contentDescription = null,
+                    tint = if (toDo.completed) Color.Gray else LocalContentColor.current,
                     modifier = Modifier.size(50.dp)
                 )
             }
@@ -177,6 +182,7 @@ fun DatedToDoListItem(
                 Icon(
                     painter = painterResource(R.drawable.icons8_menu_vertical_50),
                     contentDescription = null,
+                    tint = if (toDo.completed) Color.Gray else LocalContentColor.current,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -206,6 +212,7 @@ fun DatedToDoListItem(
             Text(
                 text = toDo.detail,
                 textAlign = TextAlign.Center,
+                color = if (toDo.completed) Color.Gray else Color.Unspecified,
                 modifier = Modifier
                     .padding(8.dp)
                     .fillMaxWidth()
