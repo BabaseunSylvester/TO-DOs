@@ -11,7 +11,7 @@ interface TasksRepository {
 
     suspend fun updateTask(id: Int, completed: Boolean)
 
-    suspend fun editTask(id: Int, name: String, detail: String)
+    suspend fun editTask(id: Int, name: String, detail: String, date: Long)
 
     fun getCheckedTasksCount(date: Long?): Flow<Int>
 

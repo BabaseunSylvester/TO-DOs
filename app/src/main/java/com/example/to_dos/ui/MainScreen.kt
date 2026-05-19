@@ -85,11 +85,11 @@ fun MainScreen(
                 if (toDos.isEmpty()) {
                     CurrentDateComposable()
                 } else {
-                    TasksProgressComposable(progress)
+                    TasksProgressComposable(progress, toDos.size.toString())
                 }
 
                 CurrentDayToDoList(
-                    toDos = toDos,
+                    toDos = toDos.reversed(),
                     onCheckedChange = { toDo, checked -> onCheckedChange(toDo, checked) },
                     onFabClick = onFabClick,
                     onDeleteClick = { id -> onDeleteClick(id) },

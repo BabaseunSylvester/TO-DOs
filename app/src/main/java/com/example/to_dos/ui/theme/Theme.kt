@@ -13,18 +13,93 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryDark,
-    secondary = SecondaryDark,
-    tertiary = TertiaryDark,
-    background = Color.Black
+    primary = SunGlowLight,
+    onPrimary = EarthBrown,
+    primaryContainer = SunsetOrange,
+    onPrimaryContainer = MidnightPlum,
+
+    secondary = SavannahGold,
+    onSecondary = MidnightPlum,
+    secondaryContainer = EarthBrown,
+    onSecondaryContainer = SunGlowLight,
+
+    tertiary = DustyRose,
+    onTertiary = MidnightPlum,
+    tertiaryContainer = SkyLavender,
+    onTertiaryContainer = EarthBrown,
+
+    background = MidnightPlum,
+    onBackground = SkyLavender,
+
+    surface = EarthBrown,
+    onSurface = SunGlowLight,
+    surfaceVariant = DustyRose,
+    onSurfaceVariant = MidnightPlum,
+
+    surfaceTint = SunGlowLight,
+
+    inverseSurface = SkyLavender,
+    inverseOnSurface = MidnightPlum,
+    inversePrimary = SunsetOrange,
+
+    error = Error,
+    onError = Color.Black,
+    errorContainer = ErrorContainer,
+    onErrorContainer = Color.White,
+
+    outline = CloudGray,
+    outlineVariant = EarthBrown,
+
+    scrim = Color.Black
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = PrimaryLight,
-    secondary = SecondaryLight,
-    tertiary = TertiaryLight,
-    background = Color.White,
-    primaryContainer = TertiaryLight
+    primary = OceanBlue,
+    onPrimary = Color.White,
+    primaryContainer = SkyBlueSoft,
+    onPrimaryContainer = TwilightPurple,
+
+    secondary = CanopyGreen,
+    onSecondary = Color.White,
+    secondaryContainer = LawnGreen,
+    onSecondaryContainer = ShadowGreen,
+
+    tertiary = SunsetOrangeLight,
+    onTertiary = Color.White,
+    tertiaryContainer = SunGlowYellow,
+    onTertiaryContainer = ShadowGreen,
+
+    background = FoamWhite,
+    onBackground = TwilightPurple,
+
+    surface = Color.White,
+    onSurface = TwilightPurple,
+    surfaceVariant = SkyBlueSoft,
+    onSurfaceVariant = ShadowGreen,
+
+    surfaceTint = OceanBlue,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = FoamWhite,
+    surfaceContainer = SurfaceContainer,
+    surfaceContainerHigh = SurfaceContainerHigh,
+    surfaceContainerHighest = SkyBlueSoft,
+    surfaceBright = Color.White,
+    surfaceDim = SurfaceDim,
+
+    inverseSurface = TwilightPurple,
+    inverseOnSurface = FoamWhite,
+    inversePrimary = SunGlowYellow,
+
+    error = ErrorLight,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = OnErrorContainerLight,
+
+    outline = SunsetOrangeLight,
+    outlineVariant = SkyBlueSoft,
+
+    scrim = Color.Black
+
 
     /* Other default colors to override
 

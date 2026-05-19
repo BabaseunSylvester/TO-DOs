@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -82,7 +84,7 @@ fun DatedTasksScreen(
         ) {
             LinearProgressIndicator(
                 progress = { animatedProgress },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.height(8.dp).fillMaxWidth()
             )
 
             DatedToDoList(
@@ -106,7 +108,7 @@ fun DatedToDoList(
 ) {
     Column {
         LazyColumn {
-            items(toDos) {
+            items(toDos.reversed()) {
                 DatedToDoListItem(
                     toDo = it,
                     onAddToTodayClick = { title, detail ->
@@ -172,7 +174,7 @@ fun DatedToDoListItem(
                     painter = if (expandState) painterResource(R.drawable.icons8_collapse_arrow_50) else painterResource(R.drawable.icons8_expand_arrow_50),
                     contentDescription = null,
                     tint = if (toDo.completed) Color.Gray else LocalContentColor.current,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(28.dp)
                 )
             }
 
@@ -190,7 +192,8 @@ fun DatedToDoListItem(
             DropdownMenu(
                 expanded = menuState,
                 onDismissRequest = {menuState = false},
-                offset = DpOffset(x = 500000.dp, y = 0.dp)
+                offset = DpOffset(x = 500000.dp, y = 0.dp),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 DropdownMenuItem(
                     text = {Text("Add to Today")},

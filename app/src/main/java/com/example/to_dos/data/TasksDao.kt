@@ -28,11 +28,11 @@ interface TasksDao {
      * Updates the task details with the completed @param
      */
     @Query ("UPDATE tasks SET completed = :completed WHERE id = :id ")
-    suspend fun updateTask(id: Int, completed: Boolean)
+    suspend fun toggleTask(id: Int, completed: Boolean)
 
 
-    @Query ("UPDATE tasks SET name = :name, detail = :detail WHERE id = :id")
-    suspend fun editTask(id: Int, name: String, detail: String)
+    @Query ("UPDATE tasks SET name = :name, detail = :detail, date = :date WHERE id = :id")
+    suspend fun editTask(id: Int, name: String, detail: String, date: String)
 
 
     @Query ("SELECT COUNT() FROM tasks WHERE date = :date AND completed = 1")

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,6 +29,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerFormatter
@@ -54,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -94,7 +97,7 @@ fun CurrentDateComposable(
     ) {
         Text(
             text = System.currentTimeMillis().plus(3600000).toFormattedDateString(),
-            fontSize = 28.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -107,6 +110,7 @@ fun CurrentDateComposable(
 @Composable
 fun TasksProgressComposable(
     progress: Int,
+    tasksCount: String,
     modifier: Modifier = Modifier
 ) {
     val animatedProgress by animateFloatAsState(
@@ -126,14 +130,33 @@ fun TasksProgressComposable(
                 .fillMaxWidth()
                 .padding(8.dp)
         ) {
-            CurrentDateComposable()
-
-
-
-            LinearProgressIndicator(
-                progress = { animatedProgress },
+            Text(
+                text = "Todos for today,",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            CurrentDateComposable()
+
+            Row(
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("0", fontSize = 12.sp)
+
+                LinearProgressIndicator(
+                    progress = { animatedProgress },
+                    gapSize = 2.dp,
+                    modifier = Modifier
+                        .height(16.dp)
+                        .fillMaxWidth(0.95f)
+                )
+
+                Text(tasksCount, fontSize = 12.sp)
+            }
         }
     }
 }
@@ -225,7 +248,8 @@ fun ToDoListItem(
         ) {
             Checkbox(
                 checked = checked,
-                onCheckedChange = { onCheckedChange(toDo, !checked) }
+                onCheckedChange = { onCheckedChange(toDo, !checked) },
+                colors = CheckboxDefaults.colors(uncheckedColor = MaterialTheme.colorScheme.primaryContainer)
             )
 
 
@@ -258,7 +282,7 @@ fun ToDoListItem(
                     painter = if (expandState) painterResource(R.drawable.icons8_collapse_arrow_50) else painterResource(R.drawable.icons8_expand_arrow_50),
                     contentDescription = null,
                     tint = if (checked) Color.Gray else LocalContentColor.current,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(28.dp)
                 )
             }
 
@@ -276,7 +300,8 @@ fun ToDoListItem(
             DropdownMenu(
                 expanded = menuState,
                 onDismissRequest = {menuState = false},
-                offset = DpOffset(500000.dp, 0.dp)
+                offset = DpOffset(500000.dp, 0.dp),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 DropdownMenuItem(
                     text = {Text("Edit")},
@@ -330,9 +355,19 @@ fun DatePickerComposable(
         verticalArrangement = Arrangement.Center,
         modifier = modifier.padding(bottom = 16.dp)
     ) {
-        DatePicker(state = datePickerState)
+        DatePicker(
+            state = datePickerState,
+            colors = DatePickerDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
+            )
+        )
 
-        Spacer(modifier = Modifier.weight(1f))
+        Column(
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.weight(1f)
+        ) {
+            Text("Select a day to show its todos!", fontWeight = FontWeight.Light, fontSize = 12.sp)
+        }
 
         OutlinedButton(
             {
@@ -373,20 +408,21 @@ fun BottomNavComposable(
     onClicked: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedItem by rememberSaveable { mutableStateOf(0) }
+    var selectedItem by rememberSaveable { mutableIntStateOf(0) }
     val items = listOf("Home", "All To-Dos")
-    val selectedIcons = listOf(R.drawable.filled_home_svgrepo_com, R.drawable.filled_list_svgrepo_com)
-    val unselectedIcons = listOf(R.drawable.home_svgrepo_com, R.drawable.list_svgrepo_com)
+    val icons = listOf(R.drawable.home_svgrepo_com, R.drawable.list_svgrepo_com)
 
     NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier.graphicsLayer(shadowElevation = 100f)
     ) {
         items.forEachIndexed { index, item ->
             NavigationBarItem(
                 icon = {
                     Icon(
-                        painter = if (selectedItem == index) painterResource(selectedIcons[index]) else painterResource(unselectedIcons[index]),
+                        painter = painterResource(icons[index]),
                         contentDescription = item,
+                        tint = if (selectedItem == index) MaterialTheme.colorScheme.secondary else LocalContentColor.current,
                         modifier = Modifier.size(24.dp)
                     )
                 },
@@ -400,17 +436,6 @@ fun BottomNavComposable(
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -482,6 +507,7 @@ fun TopBarComposablePreview() {
 @Composable
 fun TasksProgressComposablePreview() {
     TasksProgressComposable(
-        50
+        50,
+        ""
     )
 }

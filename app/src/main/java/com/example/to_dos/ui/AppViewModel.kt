@@ -32,7 +32,7 @@ import kotlin.OptIn
 class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
     private val currentDate = System.currentTimeMillis().plus(3600000)
-    private val selectedDate = MutableStateFlow<Long?>(null)
+    private val selectedDate = MutableStateFlow<Long?>(currentDate)
 
 
     private val _currentEditState = MutableStateFlow(CurrentEdit())
@@ -125,11 +125,12 @@ class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
     fun onCreateToDoDone() {
         viewModelScope.launch {
-            tasksRepository.addTask(_titleState.value.title, _detailState.value.detail, currentDate)
+            tasksRepository.addTask(_titleState.value.title, _detailState.value.detail, selectedDate.value ?: currentDate)
         }
 
         _titleState.update { it.copy(title = "") }
         _detailState.update { it.copy(detail = "") }
+        selectedDate.value = currentDate
     }
 
 
@@ -151,11 +152,12 @@ class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
     fun editTask() {
         viewModelScope.launch {
-            tasksRepository.editTask(_currentEditState.value.id, _currentEditState.value.title, _currentEditState.value.detail)
+            tasksRepository.editTask(_currentEditState.value.id, _currentEditState.value.title, _currentEditState.value.detail, selectedDate.value?: currentDate)
         }
 
         _titleState.update { it.copy(title = "") }
         _detailState.update { it.copy(detail = "") }
+        selectedDate.value = currentDate
     }
 
 
@@ -242,7 +244,8 @@ data class DetailState(
 data class CurrentEdit(
     var id: Int = 0,
     var title: String = "",
-    var detail: String = ""
+    var detail: String = "",
+    var date: Long? = System.currentTimeMillis().plus(3600000)
 )
 
 
