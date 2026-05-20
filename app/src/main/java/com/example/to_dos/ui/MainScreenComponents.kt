@@ -47,6 +47,8 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Scaffold
@@ -166,42 +168,24 @@ fun TasksProgressComposable(
 @Composable
 fun CurrentDayToDoList(
     toDos: List<Task>,
-    onFabClick: () -> Unit,
     onCheckedChange: (Task, Boolean) -> Unit,
     onDeleteClick: (Int) -> Unit,
     onEditClick: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onFabClick
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.plus_svgrepo_com),
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp)
-                )
-            }
-        },
+    Column(
         modifier = modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .clip(RoundedCornerShape(bottomEndPercent = 15))
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(innerPadding)
-        ) {
-            items(toDos) { toDo ->
-                ToDoListItem(
-                    toDo = toDo,
-                    onCheckedChange = { toDo, checked -> onCheckedChange(toDo, checked) },
-                    onDeleteClick = { id -> onDeleteClick(id) },
-                    onEditClick = { toDo -> onEditClick(toDo) }
-                )
-            }
+    ) {
+        toDos.forEach { toDo ->
+            ToDoListItem(
+                toDo = toDo,
+                onCheckedChange = { toDo, checked -> onCheckedChange(toDo, checked) },
+                onDeleteClick = { id -> onDeleteClick(id) },
+                onEditClick = { toDo -> onEditClick(toDo) }
+            )
         }
     }
 }
@@ -364,7 +348,7 @@ fun DatePickerComposable(
 
         Column(
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.padding(top = 24.dp)
         ) {
             Text("Select a day to show its todos!", fontWeight = FontWeight.Light, fontSize = 12.sp)
         }
@@ -372,7 +356,8 @@ fun DatePickerComposable(
         OutlinedButton(
             {
                 onButtonClick()
-            }
+            },
+            modifier = Modifier.padding(top = 16.dp)
         ) {
             Text("Show To-Dos")
         }
@@ -472,7 +457,6 @@ fun ToDoListItemPreview() {
 fun CurrentDayToDoListPreview() {
     CurrentDayToDoList(
         toDos = previewList,
-        onFabClick = {},
         onCheckedChange = { task, completed ->
 
         },
