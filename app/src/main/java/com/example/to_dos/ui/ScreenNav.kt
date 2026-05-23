@@ -23,6 +23,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.to_dos.data.Task
+import com.example.to_dos.extras.toCurrentTimeZone
+import com.example.to_dos.extras.toLocalDateTime
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -33,7 +35,6 @@ enum class Routes {
     MainScreen, CreateToDoScreen, DatedTasksScreen, EditToDoScreen
 }
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavigationComposable(
@@ -42,13 +43,12 @@ fun NavigationComposable(
     var createScreenOpen by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = System.currentTimeMillis().plus(3600000)
+        initialSelectedDateMillis = System.currentTimeMillis()
     )
 
     val createEditDatePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = System.currentTimeMillis().plus(3600000),
+        initialSelectedDateMillis = System.currentTimeMillis(),
         selectableDates = object : SelectableDates {
-            @RequiresApi(Build.VERSION_CODES.O)
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                 val todayUtc = LocalDate.now().atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
                 return utcTimeMillis >= todayUtc
@@ -56,11 +56,11 @@ fun NavigationComposable(
         }
     )
 
-    val selectedDate = if (createScreenOpen) createEditDatePickerState.selectedDateMillis?.plus(3600000) else datePickerState.selectedDateMillis?.plus(3600000)
+    val selectedDate = if (createScreenOpen) createEditDatePickerState.selectedDateMillis else datePickerState.selectedDateMillis
     val appViewModel = viewModel<AppViewModel>(factory = AppViewModel.Factory)
 
     LaunchedEffect(selectedDate) {
-        appViewModel.onDateChange(selectedDate)
+        appViewModel.onDateChange(selectedDate.toLocalDateTime())
     }
 
     val currentListState = appViewModel.currentTasksListState.collectAsState().value

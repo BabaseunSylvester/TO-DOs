@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.example.to_dos.R
 import com.example.to_dos.data.Task
 import com.example.to_dos.data.previewList
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +66,7 @@ fun MainScreen(
     var selectedItem by rememberSaveable { mutableIntStateOf(0) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val scrollState = rememberScrollState()
+    val cal = Calendar.getInstance().timeInMillis
 
     Scaffold(
         topBar = {

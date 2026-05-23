@@ -53,7 +53,10 @@ import androidx.compose.ui.unit.sp
 import com.example.to_dos.R
 import com.example.to_dos.data.Task
 import com.example.to_dos.data.previewList
+import com.example.to_dos.extras.toCurrentTimeZoneString
 import com.example.to_dos.extras.toFormattedDateString
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -198,7 +201,7 @@ fun DatedToDoListItem(
                 DropdownMenuItem(
                     text = {Text("Add to Today")},
                     onClick = {
-                        if (toDo.date != System.currentTimeMillis().plus(3600000).toFormattedDateString()) {
+                        if (toDo.date != LocalDateTime.now(ZoneId.systemDefault()).toCurrentTimeZoneString()) {
                             onAddToTodayClick(toDo.name, toDo.detail)
                             Toast.makeText(context, "Task added successfully", Toast.LENGTH_SHORT).show()
                         } else {

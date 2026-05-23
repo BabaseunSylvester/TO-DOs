@@ -1,5 +1,7 @@
 package com.example.to_dos.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.to_dos.extras.toFormattedDateString
+import com.example.to_dos.extras.toLocalDateTime
+import com.example.to_dos.extras.toMillisecondLong
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +54,7 @@ fun CreateToDoScreen(
     onTitleChange: (String) -> Unit,
     onDetailChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    date: Long? = System.currentTimeMillis().plus(3600000)
+    date: LocalDateTime? = LocalDateTime.now(ZoneId.systemDefault())
 ) {
     Scaffold(
         topBar = {
@@ -72,7 +78,7 @@ fun CreateToDoScreen(
     ) { innerPadding ->
         var dialogVisible by remember { mutableStateOf(false) }
         var dateSelected by rememberSaveable { mutableStateOf(false) }
-        var selectedDate: Long by rememberSaveable { mutableLongStateOf(date ?: System.currentTimeMillis().plus(3600000)) }
+        var selectedDate: LocalDateTime by rememberSaveable { mutableStateOf(date ?: LocalDateTime.now(ZoneId.systemDefault())) }
 
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -89,7 +95,7 @@ fun CreateToDoScreen(
                     ) {
                         Text("Task for today?")
                         TextButton({
-                            datePickerState.selectedDateMillis = System.currentTimeMillis().plus(3600000)
+                            datePickerState.selectedDateMillis = LocalDateTime.now(ZoneId.systemDefault()).toMillisecondLong()
                             dateSelected = true
                         }) { Text("Yes", fontWeight = FontWeight.Bold) }
                         TextButton({ dialogVisible = true }) { Text("No", fontWeight = FontWeight.Bold) }
@@ -133,7 +139,7 @@ fun CreateToDoScreen(
                     confirmButton = {
                         TextButton(
                             {
-                                selectedDate = datePickerState.selectedDateMillis ?: System.currentTimeMillis().plus(3600000)
+                                selectedDate = datePickerState.selectedDateMillis.toLocalDateTime()
                                 onDateSelected()
                                 dateSelected = true
                                 dialogVisible = !dialogVisible

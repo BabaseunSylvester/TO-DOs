@@ -1,27 +1,43 @@
 package com.example.to_dos.extras
 
-import android.os.Build
-import java.time.LocalDate
+
+import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.Date
+import java.util.Locale
 import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 
-fun dateToString(date: LocalDate): String {
-    val formattedDate = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        date.toString()
-        //    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-    } else {
-        TODO("VERSION.SDK_INT < O")
-    }
-
-    return formattedDate
+@OptIn(ExperimentalTime::class)
+fun Long?.toCurrentTimeZone(): Long {
+    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    return formatter.format(Date(this ?: System.currentTimeMillis())).toLongOrNull() ?: 0L
 }
+
+@OptIn(ExperimentalTime::class)
+fun Long?.toCurrentTimeZoneString(): String {
+    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    return formatter.format(Date(this ?: System.currentTimeMillis()))
+}
+
+fun LocalDateTime?.toCurrentTimeZoneString(): String {
+    val long = this?.toMillisecondLong()
+    return long.toCurrentTimeZoneString()
+}
+
+fun Long?.toLocalDateTime(): LocalDateTime = LocalDateTime.ofInstant(
+    java.time.Instant.ofEpochMilli(this ?: 0L),
+    ZoneId.systemDefault()
+)
+
+
+fun LocalDateTime?.toMillisecondLong(): Long = this?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: 0L
 
 
 
 @OptIn(ExperimentalTime::class)
-fun Long?.toFormattedDateString(): String {
-    val instant = Instant.fromEpochMilliseconds(this ?: System.currentTimeMillis().plus(3600000))
-    val date = instant.toString().substring(0,10)
+fun LocalDateTime?.toFormattedDateString(): String {
+    val date = this.toCurrentTimeZoneString().substring(0,10)
     val day = date.substring(8,10)
     val formattedDay = if(day.startsWith('0')) date[1] else day
     val formattedMonth = when(date.substring(5,7)) {

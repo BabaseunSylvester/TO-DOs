@@ -1,5 +1,7 @@
 package com.example.to_dos.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.core.graphics.component1
 import androidx.core.graphics.component2
 import androidx.core.graphics.component3
@@ -13,7 +15,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.to_dos.ToDoApplication
 import com.example.to_dos.data.Task
 import com.example.to_dos.data.TasksRepository
-import com.example.to_dos.data.previewList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,12 +28,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlin.OptIn
-
 class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
-    private val currentDate = System.currentTimeMillis().plus(3600000)
-    private val selectedDate = MutableStateFlow<Long?>(currentDate)
+
+    private val currentDate = LocalDateTime.now(ZoneId.systemDefault())
+    private val selectedDate = MutableStateFlow<LocalDateTime?>(currentDate)
 
 
     private val _currentEditState = MutableStateFlow(CurrentEdit())
@@ -48,7 +51,7 @@ class AppViewModel(val tasksRepository: TasksRepository) : ViewModel() {
 
 
 
-    fun onDateChange(date: Long?) {
+    fun onDateChange(date: LocalDateTime?) {
         selectedDate.value = date
     }
 
@@ -245,7 +248,7 @@ data class CurrentEdit(
     var id: Int = 0,
     var title: String = "",
     var detail: String = "",
-    var date: Long? = System.currentTimeMillis().plus(3600000)
+    var date: LocalDateTime? = LocalDateTime.now(ZoneId.systemDefault())
 )
 
 

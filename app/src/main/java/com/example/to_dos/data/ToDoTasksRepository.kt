@@ -1,17 +1,19 @@
 package com.example.to_dos.data
 
+import com.example.to_dos.extras.toCurrentTimeZoneString
 import com.example.to_dos.extras.toFormattedDateString
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDateTime
 
 class ToDoTasksRepository(private val tasksDao: TasksDao) : TasksRepository {
 
-    override fun getAllTasks(date: Long?): Flow<List<Task>> {
-        val dateX = date.toFormattedDateString()
+    override fun getAllTasks(date: LocalDateTime?): Flow<List<Task>> {
+        val dateX = date.toCurrentTimeZoneString()
         return tasksDao.getAllTasks(dateX)
     }
 
-    override suspend fun addTask(name: String, detail: String, date: Long) {
-        val dateX = date.toFormattedDateString()
+    override suspend fun addTask(name: String, detail: String, date: LocalDateTime) {
+        val dateX = date.toCurrentTimeZoneString()
         tasksDao.addTask(name = name, detail = detail, date = dateX, completed = false)
     }
 
@@ -23,18 +25,18 @@ class ToDoTasksRepository(private val tasksDao: TasksDao) : TasksRepository {
         tasksDao.toggleTask(id = id, completed = completed)
     }
 
-    override suspend fun editTask(id: Int, name: String, detail: String, date: Long) {
-        val dateX = date.toFormattedDateString()
+    override suspend fun editTask(id: Int, name: String, detail: String, date: LocalDateTime) {
+        val dateX = date.toCurrentTimeZoneString()
         tasksDao.editTask(id = id, name = name, detail = detail, date = dateX)
     }
 
-    override fun getCheckedTasksCount(date: Long?): Flow<Int> {
-        val dateX = date.toFormattedDateString()
+    override fun getCheckedTasksCount(date: LocalDateTime?): Flow<Int> {
+        val dateX = date.toCurrentTimeZoneString()
         return tasksDao.getCheckedTasksCount(dateX)
     }
 
-    override fun getAllTasksCount(date: Long?): Flow<Int> {
-        val dateX = date.toFormattedDateString()
+    override fun getAllTasksCount(date: LocalDateTime?): Flow<Int> {
+        val dateX = date.toCurrentTimeZoneString()
         return tasksDao.getAllTasksCount(dateX)
     }
 }
