@@ -1,11 +1,22 @@
 package com.example.to_dos.extras
 
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.example.to_dos.R
+import com.example.to_dos.data.Task
 import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
+import kotlin.math.absoluteValue
 import kotlin.time.ExperimentalTime
 
 //@OptIn(ExperimentalTime::class)
@@ -22,7 +33,7 @@ fun convertTimeToString(hour: Int, min: Int): String {
 
 @OptIn(ExperimentalTime::class)
 fun Long?.toCurrentTimeZoneString(): String {
-    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
     return formatter.format(Date(this ?: System.currentTimeMillis()))
 }
 
@@ -68,4 +79,40 @@ fun LocalDateTime?.toFormattedDateString(): String {
     val year = date.substring(0,4)
     val formattedDate = "$formattedDay $formattedMonth, $year"
     return formattedDate
+}
+
+
+fun makeReminderNotification(task: Task, context: Context) {
+    val name = "Task Reminders"
+    val description = "Notifications for scheduled tasks"
+    val importance = NotificationManager.IMPORTANCE_HIGH
+    // Channel
+    val channel = NotificationChannel("task_reminders", name, importance)
+    channel.description = description
+
+    // Add the channel
+    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?
+    notificationManager?.createNotificationChannel(channel)
+
+    // Create notification
+    val builder = NotificationCompat.Builder(context, "task_reminders")
+        .setSmallIcon(R.mipmap.ic_launcher)
+        .setContentTitle("Time to complete task: $task.name")
+        .setContentText(task.detail)
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setCategory(NotificationCompat.CATEGORY_REMINDER)
+        .setAutoCancel(true)
+        .setDefaults(NotificationCompat.DEFAULT_ALL)
+
+    // Show the notification
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+    }
+    NotificationManagerCompat.from(context).notify(task.id, builder.build())
 }

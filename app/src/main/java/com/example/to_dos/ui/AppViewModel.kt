@@ -1,11 +1,13 @@
 package com.example.to_dos.ui
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.work.WorkManager
 import com.example.to_dos.ToDoApplication
 import com.example.to_dos.data.Task
 import com.example.to_dos.data.TasksRepository
@@ -45,6 +47,7 @@ class AppViewModel(private val tasksRepository: TasksRepository) : ViewModel() {
 
     private val _detailState = MutableStateFlow(DetailState())
     val detailState = _detailState.asStateFlow()
+
 
 
     fun onDateChange(date: LocalDateTime?) {
