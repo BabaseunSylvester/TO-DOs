@@ -2,29 +2,45 @@ package com.example.to_dos.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.NotInterested
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,18 +64,27 @@ fun CreateToDoScreen(
     onDone: () -> Unit,
     editScreen: Boolean,
     datePickerState: DatePickerState,
+    timePickerState: TimePickerState,
     onDateSelected: () -> Unit,
     onTitleChange: (String) -> Unit,
     onDetailChange: (String) -> Unit,
+    onCheckChange: (Boolean) -> Unit,
+    isTimeSelected: Boolean,
+    onTimeSelectedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    scheduleTime: String = "00:00",
+    checked: Boolean = false,
     date: LocalDateTime? = LocalDateTime.now(ZoneId.systemDefault())
 ) {
     var dateDialogVisible by remember { mutableStateOf(false) }
-    var dateSelected by rememberSaveable { mutableStateOf(editScreen) }
-    var currentSelectedDate: LocalDateTime by remember { mutableStateOf(date ?: LocalDateTime.now(ZoneId.systemDefault())) }
+    var isDateSelected by rememberSaveable { mutableStateOf(editScreen) }
+    var currentSelectedDate: LocalDateTime by rememberSaveable { mutableStateOf(date ?: LocalDateTime.now(ZoneId.systemDefault())) }
 
     var timeDialogVisible by remember { mutableStateOf(false) }
-    var timeSelected by rememberSaveable { mutableStateOf(editScreen) }
+    var selectedHour by rememberSaveable { mutableIntStateOf(0) }
+    var selectedMin by rememberSaveable { mutableIntStateOf(0) }
+
+    var menuState by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -92,7 +117,7 @@ fun CreateToDoScreen(
                 .fillMaxSize()
         ) {
             if (!editScreen) {
-                AnimatedVisibility(!dateSelected) {
+                AnimatedVisibility(!isDateSelected) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -100,7 +125,7 @@ fun CreateToDoScreen(
                         Text("Task for today?")
                         TextButton(onClick = {
                             datePickerState.selectedDateMillis = LocalDateTime.now(ZoneId.systemDefault()).toMillisecondLong()
-                            dateSelected = true
+                            isDateSelected = true
                         }) {
                             Text("Yes", fontWeight = FontWeight.Bold)
                         }
@@ -111,7 +136,7 @@ fun CreateToDoScreen(
                 }
             }
 
-            AnimatedVisibility(dateSelected || editScreen) {
+            AnimatedVisibility(isDateSelected || editScreen) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -132,7 +157,7 @@ fun CreateToDoScreen(
                 label = { Text("Title") },
                 singleLine = true,
                 modifier = Modifier
-                    .widthIn(min = 280.dp, max = 320.dp)
+                    .fillMaxWidth()
             )
 
             OutlinedTextField(
@@ -141,8 +166,102 @@ fun CreateToDoScreen(
                 label = { Text("Task Details (Optional)") },
                 modifier = Modifier
                     .height(180.dp)
-                    .widthIn(min = 280.dp, max = 320.dp)
+                    .fillMaxWidth()
             )
+
+
+            Card(
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .fillMaxWidth()
+                ) {
+                    Box {
+                        TextButton(
+                            onClick = { menuState = true }
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text("Schedule Time")
+                                Icon(Icons.Default.ArrowDropDown, null)
+                            }
+                        }
+
+                        DropdownMenu(
+                            expanded = menuState,
+                            onDismissRequest = { menuState = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Any Time") },
+                                onClick = {
+                                    menuState = false
+                                    onTimeSelectedChange(false)
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.NotInterested,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text("Set Time") },
+                                onClick = {
+                                    menuState = false
+                                    timeDialogVisible = true
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.AccessTime,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(isTimeSelected) {
+                        val min = timePickerState.minute
+                        val selectedMinString =
+                            if (min in 0..9) "0$min" else "$min"
+                        Text("Task scheduled for ${timePickerState.hour}:$selectedMinString")
+                    }
+
+                    Spacer(Modifier.height(4.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .padding(bottom = 8.dp)
+                            .fillMaxWidth()
+                    ) {
+                        Text(
+                            "Remind me about this task?",
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                        Checkbox(
+                            checked = checked,
+                            onCheckedChange = { onCheckChange(it) }
+                        )
+                    }
+                }
+            }
+
 
             if (dateDialogVisible) {
                 DatePickerDialog(
@@ -151,7 +270,7 @@ fun CreateToDoScreen(
                         TextButton(onClick = {
                             currentSelectedDate = datePickerState.selectedDateMillis.toLocalDateTime()
                             onDateSelected()
-                            dateSelected = true
+                            isDateSelected = true
                             dateDialogVisible = false
                         }) {
                             Text("OK")
@@ -175,9 +294,28 @@ fun CreateToDoScreen(
             if (timeDialogVisible) {
                 TimePickerDialog(
                     title = {},
-                    onDismissRequest = {},
-                    confirmButton = {}
-                ) { }
+                    onDismissRequest = { timeDialogVisible = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            onTimeSelectedChange(true)
+                            timeDialogVisible = false
+                        }) {
+                            Text("OK")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { timeDialogVisible = false }) {
+                            Text("Cancel")
+                        }
+                    }
+                ) {
+                    TimePicker(
+                        state = timePickerState,
+                        colors = TimePickerDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                        )
+                    )
+                }
             }
         }
     }

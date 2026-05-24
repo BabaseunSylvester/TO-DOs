@@ -55,7 +55,7 @@ import java.time.ZoneId
 fun DatedTasksScreen(
     toDos: List<Task>,
     progress: Int,
-    onAddToTodayClick: (String, String) -> Unit,
+    onAddToTodayClick: (String, String, String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val animatedProgress by animateFloatAsState(
@@ -110,7 +110,7 @@ fun DatedTasksScreen(
 @Composable
 fun DatedToDoListItem(
     toDo: Task,
-    onAddToTodayClick: (String, String) -> Unit,
+    onAddToTodayClick: (String, String, String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -184,7 +184,7 @@ fun DatedToDoListItem(
                             onClick = {
                                 val todayStr = LocalDateTime.now(ZoneId.systemDefault()).toCurrentTimeZoneString().substring(0, 10)
                                 if (toDo.date.substring(0, 10) != todayStr) {
-                                    onAddToTodayClick(toDo.name, toDo.detail)
+                                    onAddToTodayClick(toDo.name, toDo.detail, toDo.scheduleTime, toDo.remind)
                                     Toast.makeText(context, "Task added to today", Toast.LENGTH_SHORT).show()
                                 } else {
                                     Toast.makeText(context, "Already a task for today", Toast.LENGTH_SHORT).show()
@@ -223,6 +223,6 @@ fun DatedTasksScreenPreview() {
     DatedTasksScreen(
         toDos = previewList,
         progress = 50,
-        onAddToTodayClick = { _, _ -> }
+        onAddToTodayClick = { _, _, _, _ -> }
     )
 }

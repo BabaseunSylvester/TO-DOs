@@ -407,7 +407,7 @@ fun DatePickerPreview() {
 @Composable
 fun ToDoListItemPreview() {
     ToDoListItem(
-        toDo = Task(1, "Preview task", "This is the task shown in this composable preview", "2025-08-22", false),
+        toDo = Task(1, "Preview task", "This is the task shown in this composable preview", "2025-08-22", "", "", remind = false, completed = false),
         onCheckedChange = { _, _ -> },
         onDeleteClick = {},
         onEditClick = {}

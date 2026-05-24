@@ -27,7 +27,15 @@ class AppViewModel(private val tasksRepository: TasksRepository) : ViewModel() {
     private val _currentDate = LocalDateTime.now(ZoneId.systemDefault())
     
     private val _selectedDate = MutableStateFlow<LocalDateTime?>(_currentDate)
-    val selectedDate = _selectedDate.asStateFlow()
+
+    private val _scheduleTime = MutableStateFlow("00:00")
+    val scheduleTime = _scheduleTime.asStateFlow()
+
+    private val _remindState = MutableStateFlow(false)
+    val remindState = _remindState.asStateFlow()
+
+    private val _isTimeSelected = MutableStateFlow(false)
+    val isTimeSelected = _isTimeSelected.asStateFlow()
 
     private val _currentEditState = MutableStateFlow(CurrentEdit())
     val currentEditState = _currentEditState.asStateFlow()
@@ -38,8 +46,17 @@ class AppViewModel(private val tasksRepository: TasksRepository) : ViewModel() {
     private val _detailState = MutableStateFlow(DetailState())
     val detailState = _detailState.asStateFlow()
 
+
     fun onDateChange(date: LocalDateTime?) {
         _selectedDate.value = date
+    }
+
+    fun onScheduleTimeChange(scheduleTime: String) {
+        _scheduleTime.value = scheduleTime
+    }
+
+    fun onTimeSelectedChange(selected: Boolean) {
+        _isTimeSelected.value = selected
     }
 
     fun onTitleChange(newValue: String) {
@@ -48,6 +65,10 @@ class AppViewModel(private val tasksRepository: TasksRepository) : ViewModel() {
 
     fun onDetailChange(newValue: String) {
         _detailState.update { it.copy(detail = newValue) }
+    }
+
+    fun onRemindChange(checked: Boolean) {
+        _remindState.value = checked
     }
 
     fun onEditTitleChange(newValue: String) {
@@ -62,8 +83,13 @@ class AppViewModel(private val tasksRepository: TasksRepository) : ViewModel() {
         _currentEditState.value = CurrentEdit(
             id = task.id,
             title = task.name,
-            detail = task.detail
+            detail = task.detail,
+            remind = task.remind,
+            scheduleTime = task.scheduleTime
         )
+        _remindState.value = task.remind
+        _scheduleTime.value = task.scheduleTime
+        _isTimeSelected.value = task.scheduleTime != "00:00"
     }
 
     val currentTasksListState: StateFlow<CurrentListState> =
@@ -90,17 +116,32 @@ class AppViewModel(private val tasksRepository: TasksRepository) : ViewModel() {
             tasksRepository.addTask(
                 _titleState.value.title,
                 _detailState.value.detail,
-                _selectedDate.value ?: _currentDate
+                _selectedDate.value ?: _currentDate,
+                if (_isTimeSelected.value) _scheduleTime.value else "00:00",
+                _remindState.value
+
             )
-            _titleState.update { it.copy(title = "") }
-            _detailState.update { it.copy(detail = "") }
-            _selectedDate.value = _currentDate
+            resetTaskState()
         }
     }
 
-    fun addToCurrentDay(title: String, detail: String) {
+    fun prepareCreateTask() {
+        resetTaskState()
+    }
+
+    private fun resetTaskState() {
+        _titleState.update { it.copy(title = "") }
+        _detailState.update { it.copy(detail = "") }
+        _selectedDate.value = _currentDate
+        _scheduleTime.value = "00:00"
+        _remindState.value = false
+        _isTimeSelected.value = false
+        _currentEditState.value = CurrentEdit()
+    }
+
+    fun addToCurrentDay(title: String, detail: String, scheduleTime: String, remind: Boolean) {
         viewModelScope.launch {
-            tasksRepository.addTask(title, detail, _currentDate)
+            tasksRepository.addTask(title, detail, _currentDate, scheduleTime, remind)
         }
     }
 
@@ -117,11 +158,11 @@ class AppViewModel(private val tasksRepository: TasksRepository) : ViewModel() {
                 state.id,
                 state.title,
                 state.detail,
-                _selectedDate.value ?: _currentDate
+                _selectedDate.value ?: _currentDate,
+                if (_isTimeSelected.value) _scheduleTime.value else "00:00",
+                _remindState.value
             )
-            _titleState.update { it.copy(title = "") }
-            _detailState.update { it.copy(detail = "") }
-            _selectedDate.value = _currentDate
+            resetTaskState()
         }
     }
 
@@ -186,7 +227,9 @@ data class CurrentEdit(
     val id: Int = 0,
     val title: String = "",
     val detail: String = "",
-    val date: LocalDateTime? = LocalDateTime.now(ZoneId.systemDefault())
+    val date: LocalDateTime? = LocalDateTime.now(ZoneId.systemDefault()),
+    val scheduleTime: String = "00:00",
+    val remind: Boolean = false
 )
 
 data class CheckedTasksState(val checkedTasks: Int = 0)

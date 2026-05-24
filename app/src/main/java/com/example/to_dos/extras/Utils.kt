@@ -14,6 +14,12 @@ import kotlin.time.ExperimentalTime
 //    return formatter.format(Date(this ?: System.currentTimeMillis())).toLongOrNull() ?: 0L
 //}
 
+fun convertTimeToString(hour: Int, min: Int): String {
+    val minString = if (min in 0..9) "0$min" else "$min"
+    return "$hour:$minString"
+}
+
+
 @OptIn(ExperimentalTime::class)
 fun Long?.toCurrentTimeZoneString(): String {
     val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
@@ -29,6 +35,11 @@ fun Long?.toLocalDateTime(): LocalDateTime = LocalDateTime.ofInstant(
     java.time.Instant.ofEpochMilli(this ?: 0L),
     ZoneId.systemDefault()
 )
+
+fun String.toLocalDateTime(): LocalDateTime {
+    val formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    return LocalDateTime.parse(this, formatter)
+}
 
 
 fun LocalDateTime?.toMillisecondLong(): Long = this?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: 0L

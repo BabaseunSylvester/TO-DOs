@@ -10,5 +10,8 @@ data class Task(
     val name: String,
     val detail: String,
     val date: String,
+    val zeroTime: String,
+    val scheduleTime: String,
+    val remind: Boolean,
     val completed: Boolean
 )

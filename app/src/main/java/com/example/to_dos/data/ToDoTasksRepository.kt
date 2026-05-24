@@ -12,9 +12,10 @@ class ToDoTasksRepository(private val tasksDao: TasksDao) : TasksRepository {
         return tasksDao.getAllTasks(dateX)
     }
 
-    override suspend fun addTask(name: String, detail: String, date: LocalDateTime) {
+    override suspend fun addTask(name: String, detail: String, date: LocalDateTime, scheduleTime: String, remind: Boolean) {
         val dateX = date.toCurrentTimeZoneString()
-        tasksDao.addTask(name = name, detail = detail, date = dateX, completed = false)
+        val zeroTime = date.toCurrentTimeZoneString().substring(11, 19)
+        tasksDao.addTask(name = name, detail = detail, date = dateX, zeroTime = zeroTime, scheduleTime = scheduleTime, remind = remind, completed = false)
     }
 
     override suspend fun removeTask(id: Int) {
@@ -25,9 +26,10 @@ class ToDoTasksRepository(private val tasksDao: TasksDao) : TasksRepository {
         tasksDao.toggleTask(id = id, completed = completed)
     }
 
-    override suspend fun editTask(id: Int, name: String, detail: String, date: LocalDateTime) {
+    override suspend fun editTask(id: Int, name: String, detail: String, date: LocalDateTime, scheduleTime: String, remind: Boolean) {
         val dateX = date.toCurrentTimeZoneString()
-        tasksDao.editTask(id = id, name = name, detail = detail, date = dateX)
+        val zeroTime = date.toCurrentTimeZoneString().substring(11, 19)
+        tasksDao.editTask(id = id, name = name, detail = detail, date = dateX, zeroTime = zeroTime, scheduleTime = scheduleTime, remind = remind)
     }
 
     override fun getCheckedTasksCount(date: LocalDateTime?): Flow<Int> {

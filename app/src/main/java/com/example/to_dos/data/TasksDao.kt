@@ -15,8 +15,8 @@ interface TasksDao {
     /**
      * Adds a new task with the @params to the tasks table
      */
-    @Query("INSERT INTO tasks (name, detail, date, completed) VALUES (:name, :detail, :date, :completed)")
-    suspend fun addTask(name: String, detail: String, date: String, completed: Boolean)
+    @Query("INSERT INTO tasks (name, detail, date, zeroTime, scheduleTime, remind, completed) VALUES (:name, :detail, :date, :zeroTime, :scheduleTime, :remind, :completed)")
+    suspend fun addTask(name: String, detail: String, date: String, zeroTime: String, scheduleTime: String, remind: Boolean, completed: Boolean)
 
     /**
      * Deletes the task with the particular name @param
@@ -31,8 +31,8 @@ interface TasksDao {
     suspend fun toggleTask(id: Int, completed: Boolean)
 
 
-    @Query ("UPDATE tasks SET name = :name, detail = :detail, date = :date WHERE id = :id")
-    suspend fun editTask(id: Int, name: String, detail: String, date: String)
+    @Query ("UPDATE tasks SET name = :name, detail = :detail, date = :date, zeroTime = :zeroTime, scheduleTime = :scheduleTime, remind = :remind WHERE id = :id")
+    suspend fun editTask(id: Int, name: String, detail: String, date: String, zeroTime: String, scheduleTime: String, remind: Boolean)
 
 
     @Query ("SELECT COUNT() FROM tasks WHERE date LIKE :dateQuery || '%' AND completed = 1")

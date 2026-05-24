@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,11 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.to_dos.data.Task
+import com.example.to_dos.extras.convertTimeToString
 import com.example.to_dos.extras.toLocalDateTime
+import com.example.to_dos.extras.toMillisecondLong
 import java.time.LocalDate
 import java.time.ZoneId
+import androidx.compose.runtime.key
 
 enum class Routes {
     MainScreen, CreateToDoScreen, DatedTasksScreen, EditToDoScreen
@@ -34,28 +39,53 @@ enum class Routes {
 fun NavigationComposable(
     modifier: Modifier = Modifier
 ) {
-    var isCreateScreenOpen by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
-    
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val isCreateScreen = navBackStackEntry?.destination?.route == Routes.CreateToDoScreen.name ||
+            navBackStackEntry?.destination?.route == Routes.EditToDoScreen.name
+
+    val appViewModel = viewModel<AppViewModel>(factory = AppViewModel.Factory)
+    val currentEditState by appViewModel.currentEditState.collectAsState()
+    val isTimeSelectedState by appViewModel.isTimeSelected.collectAsState()
+    val remindState by appViewModel.remindState.collectAsState()
+
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = System.currentTimeMillis()
     )
 
-    val createEditDatePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = System.currentTimeMillis(),
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                val todayUtc = LocalDate.now().atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
-                return utcTimeMillis >= todayUtc
+    val createEditDatePickerState = key(currentEditState.id) {
+        rememberDatePickerState(
+            initialSelectedDateMillis = currentEditState.date?.toMillisecondLong()
+                ?: System.currentTimeMillis(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val todayUtc =
+                        LocalDate.now().atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
+                    return utcTimeMillis >= todayUtc
+                }
             }
-        }
-    )
+        )
+    }
 
-    val currentMillis = if (isCreateScreenOpen) createEditDatePickerState.selectedDateMillis else datePickerState.selectedDateMillis
-    val appViewModel = viewModel<AppViewModel>(factory = AppViewModel.Factory)
+    val timePickerState = key(currentEditState.id) {
+        val timeParts = currentEditState.scheduleTime.split(":")
+        val h = timeParts.getOrNull(0)?.toIntOrNull() ?: 0
+        val m = timeParts.getOrNull(1)?.toIntOrNull() ?: 0
+        rememberTimePickerState(initialHour = h, initialMinute = m)
+    }
+
+    val selectedHour = timePickerState.hour
+    val selectedMin = timePickerState.minute
+
+    val currentMillis =
+        if (isCreateScreen) createEditDatePickerState.selectedDateMillis else datePickerState.selectedDateMillis
 
     LaunchedEffect(currentMillis) {
         appViewModel.onDateChange(currentMillis.toLocalDateTime())
+    }
+
+    LaunchedEffect(selectedHour, selectedMin) {
+        appViewModel.onScheduleTimeChange(convertTimeToString(selectedHour, selectedMin))
     }
 
     val currentListState by appViewModel.currentTasksListState.collectAsState()
@@ -73,7 +103,6 @@ fun NavigationComposable(
 
     val titleState by appViewModel.titleState.collectAsState()
     val detailState by appViewModel.detailState.collectAsState()
-    val currentEditState by appViewModel.currentEditState.collectAsState()
 
     NavHost(
         navController = navController,
@@ -107,8 +136,8 @@ fun NavigationComposable(
                     appViewModel.onCheckedStateChange(task, checked)
                 },
                 onFabClick = {
+                    appViewModel.prepareCreateTask()
                     navController.navigate(Routes.CreateToDoScreen.name)
-                    isCreateScreenOpen = !isCreateScreenOpen
                 },
                 onDateButtonClick = {
                     datedTasks = datedListState.tasks
@@ -120,7 +149,6 @@ fun NavigationComposable(
                 onEditClick = { toDo ->
                     appViewModel.prepareEditTask(toDo)
                     navController.navigate(Routes.EditToDoScreen.name)
-                    isCreateScreenOpen = !isCreateScreenOpen
                 }
             )
         }
@@ -132,13 +160,17 @@ fun NavigationComposable(
                 topBarTitle = "Create To-Do",
                 editScreen = false,
                 datePickerState = createEditDatePickerState,
+                timePickerState = timePickerState,
+                isTimeSelected = isTimeSelectedState,
+                onTimeSelectedChange = { appViewModel.onTimeSelectedChange(it) },
                 onDateSelected = {},
                 onTitleChange = { appViewModel.onTitleChange(it) },
                 onDetailChange = { appViewModel.onDetailChange(it) },
+                checked = remindState,
+                onCheckChange = { appViewModel.onRemindChange(it) },
                 onDone = {
                     appViewModel.onCreateToDoDone()
                     navController.popBackStack()
-                    isCreateScreenOpen = !isCreateScreenOpen
                 }
             )
         }
@@ -150,13 +182,18 @@ fun NavigationComposable(
                 topBarTitle = "Edit To-Do",
                 editScreen = true,
                 datePickerState = createEditDatePickerState,
+                timePickerState = timePickerState,
+                isTimeSelected = isTimeSelectedState,
+                onTimeSelectedChange = { appViewModel.onTimeSelectedChange(it) },
                 onDateSelected = {},
                 onTitleChange = { appViewModel.onEditTitleChange(it) },
                 onDetailChange = { appViewModel.onEditDetailChange(it) },
+                checked = remindState,
+                scheduleTime = currentEditState.scheduleTime,
+                onCheckChange = { appViewModel.onRemindChange(it) },
                 onDone = {
                     appViewModel.editTask()
                     navController.popBackStack()
-                    isCreateScreenOpen = !isCreateScreenOpen
                 }
             )
         }
@@ -165,8 +202,8 @@ fun NavigationComposable(
             DatedTasksScreen(
                 toDos = datedTasks,
                 progress = if (datedTotalCountValue == 0) 0 else 100 * datedCheckedCountValue / datedTotalCountValue,
-                onAddToTodayClick = { title, detail ->
-                    appViewModel.addToCurrentDay(title, detail)
+                onAddToTodayClick = { title, detail, scheduleTime, remind ->
+                    appViewModel.addToCurrentDay(title, detail, scheduleTime, remind)
                 }
             )
         }
