@@ -8,11 +8,11 @@ import java.util.Date
 import java.util.Locale
 import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
-fun Long?.toCurrentTimeZone(): Long {
-    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-    return formatter.format(Date(this ?: System.currentTimeMillis())).toLongOrNull() ?: 0L
-}
+//@OptIn(ExperimentalTime::class)
+//fun Long?.toCurrentTimeZone(): Long {
+//    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+//    return formatter.format(Date(this ?: System.currentTimeMillis())).toLongOrNull() ?: 0L
+//}
 
 @OptIn(ExperimentalTime::class)
 fun Long?.toCurrentTimeZoneString(): String {

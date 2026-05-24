@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 class ToDoTasksRepository(private val tasksDao: TasksDao) : TasksRepository {
 
     override fun getAllTasks(date: LocalDateTime?): Flow<List<Task>> {
-        val dateX = date.toCurrentTimeZoneString()
+        val dateX = date.toCurrentTimeZoneString().substring(0, 10)
         return tasksDao.getAllTasks(dateX)
     }
 
@@ -31,12 +31,12 @@ class ToDoTasksRepository(private val tasksDao: TasksDao) : TasksRepository {
     }
 
     override fun getCheckedTasksCount(date: LocalDateTime?): Flow<Int> {
-        val dateX = date.toCurrentTimeZoneString()
+        val dateX = date.toCurrentTimeZoneString().substring(0, 10)
         return tasksDao.getCheckedTasksCount(dateX)
     }
 
     override fun getAllTasksCount(date: LocalDateTime?): Flow<Int> {
-        val dateX = date.toCurrentTimeZoneString()
+        val dateX = date.toCurrentTimeZoneString().substring(0, 10)
         return tasksDao.getAllTasksCount(dateX)
     }
 }

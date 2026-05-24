@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,41 +55,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.to_dos.R
 import com.example.to_dos.data.Task
 import com.example.to_dos.data.previewList
-import com.example.to_dos.extras.toCurrentTimeZoneString
 import com.example.to_dos.extras.toFormattedDateString
 import java.time.LocalDateTime
 import java.time.ZoneId
-
 
 @Composable
 fun CurrentDateComposable(
     modifier: Modifier = Modifier
 ) {
-    Row(
-        horizontalArrangement = Arrangement.Center,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(25))
             .fillMaxWidth()
-            .padding(8.dp)
-            //.background(SecondaryLight, shape = RoundedCornerShape(50))
+            .padding(vertical = 8.dp)
     ) {
         Text(
             text = LocalDateTime.now(ZoneId.systemDefault()).toFormattedDateString(),
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center
         )
     }
 }
-
-
 
 @Composable
 fun TasksProgressComposable(
@@ -97,13 +91,16 @@ fun TasksProgressComposable(
     modifier: Modifier = Modifier
 ) {
     val animatedProgress by animateFloatAsState(
-        targetValue = progress.toFloat()/100,
-        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec
+        targetValue = progress.toFloat() / 100f,
+        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        label = "progressAnimation"
     )
 
     Card(
-        elevation = CardDefaults.cardElevation((-20).dp),
-        colors = CardDefaults.cardColors(Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        ),
         modifier = modifier
             .padding(16.dp)
             .fillMaxWidth()
@@ -111,40 +108,44 @@ fun TasksProgressComposable(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Todos for today,",
-                fontSize = 28.sp,
+                text = "Todos for today",
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+                textAlign = TextAlign.Center
             )
 
             CurrentDateComposable()
 
             Row(
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("0", fontSize = 12.sp)
+                Text(
+                    text = "0",
+                    style = MaterialTheme.typography.labelSmall
+                )
 
                 LinearProgressIndicator(
                     progress = { animatedProgress },
-                    gapSize = 2.dp,
                     modifier = Modifier
-                        .height(16.dp)
-                        .fillMaxWidth(0.95f)
+                        .height(12.dp)
+                        .weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
                 )
 
-                Text(tasksCount, fontSize = 12.sp)
+                Text(
+                    text = tasksCount,
+                    style = MaterialTheme.typography.labelSmall
+                )
             }
         }
     }
 }
-
-
 
 @Composable
 fun CurrentDayToDoList(
@@ -154,23 +155,19 @@ fun CurrentDayToDoList(
     onEditClick: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomEndPercent = 15))
+        modifier = modifier.fillMaxWidth()
     ) {
         toDos.forEach { toDo ->
             ToDoListItem(
                 toDo = toDo,
-                onCheckedChange = { toDo, checked -> onCheckedChange(toDo, checked) },
-                onDeleteClick = { id -> onDeleteClick(id) },
-                onEditClick = { toDo -> onEditClick(toDo) }
+                onCheckedChange = onCheckedChange,
+                onDeleteClick = onDeleteClick,
+                onEditClick = onEditClick
             )
         }
     }
 }
-
 
 @Composable
 fun ToDoListItem(
@@ -180,132 +177,133 @@ fun ToDoListItem(
     onEditClick: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     var menuState by rememberSaveable { mutableStateOf(false) }
     var expandState by rememberSaveable { mutableStateOf(false) }
 
     val mutableInteractionSource = remember { MutableInteractionSource() }
-    val pressed = mutableInteractionSource.collectIsPressedAsState()
-    val elevation = animateDpAsState(
-        targetValue = if (pressed.value) {
-            32.dp
-        } else {
-            16.dp
-        },
+    val pressed by mutableInteractionSource.collectIsPressedAsState()
+    val elevation by animateDpAsState(
+        targetValue = if (pressed) 8.dp else 2.dp,
         label = "elevation"
     )
 
     val checked = toDo.completed
 
-    Column(
-        verticalArrangement = Arrangement.SpaceBetween,
+    Card(
+        elevation = CardDefaults.cardElevation(defaultElevation = elevation),
+        colors = CardDefaults.cardColors(
+            containerColor = if (checked) MaterialTheme.colorScheme.surface.copy(alpha = 0.6f) 
+                             else MaterialTheme.colorScheme.surface
+        ),
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
-        Row(
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer {
-                    this.shadowElevation = elevation.value.toPx()
-                }
-        ) {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = { onCheckedChange(toDo, !checked) },
-                colors = CheckboxDefaults.colors(uncheckedColor = MaterialTheme.colorScheme.primaryContainer)
-            )
-
+        Column(modifier = Modifier.padding(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Checkbox(
+                    checked = checked,
+                    onCheckedChange = { onCheckedChange(toDo, it) },
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.outline
+                    )
+                )
 
                 Row(
                     modifier = Modifier
-                        .weight(0.5f)
+                        .weight(1f)
                         .clickable(
-                            interactionSource = mutableInteractionSource, indication = null
+                            interactionSource = mutableInteractionSource,
+                            indication = null
                         ) {
                             expandState = !expandState
-                        }
+                        },
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = toDo.name,
-                        fontSize = 20.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Medium,
-                        color = if (checked) Color.Gray else Color.Unspecified,
+                        color = if (checked) Color.Gray else MaterialTheme.colorScheme.onSurface,
                         textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None
                     )
-
-                    Spacer(modifier = Modifier.weight(1f))
-
                 }
 
+                IconButton(onClick = { expandState = !expandState }) {
+                    Icon(
+                        painter = painterResource(
+                            if (expandState) R.drawable.icons8_collapse_arrow_50 
+                            else R.drawable.icons8_expand_arrow_50
+                        ),
+                        contentDescription = if (expandState) "Collapse" else "Expand",
+                        tint = if (checked) Color.Gray else MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
 
-            IconButton(
-                onClick = { expandState = !expandState }
-            ) {
-                Icon(
-                    painter = if (expandState) painterResource(R.drawable.icons8_collapse_arrow_50) else painterResource(R.drawable.icons8_expand_arrow_50),
-                    contentDescription = null,
-                    tint = if (checked) Color.Gray else LocalContentColor.current,
-                    modifier = Modifier.size(28.dp)
-                )
+                Box {
+                    IconButton(onClick = { menuState = true }) {
+                        Icon(
+                            painter = painterResource(R.drawable.icons8_menu_vertical_50),
+                            contentDescription = "Options",
+                            tint = if (checked) Color.Gray else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuState,
+                        onDismissRequest = { menuState = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Edit") },
+                            onClick = {
+                                onEditClick(toDo)
+                                menuState = false
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painterResource(R.drawable.icons8_edit_property_50),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        )
+
+                        DropdownMenuItem(
+                            text = { Text("Delete") },
+                            onClick = {
+                                onDeleteClick(toDo.id)
+                                menuState = false
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painterResource(R.drawable.icons8_delete_trash_50),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        )
+                    }
+                }
             }
 
-            IconButton(
-                onClick = { menuState = !menuState }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.icons8_menu_vertical_50),
-                    contentDescription = null,
-                    tint = if (checked) Color.Gray else LocalContentColor.current,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-
-            DropdownMenu(
-                expanded = menuState,
-                onDismissRequest = {menuState = false},
-                offset = DpOffset(500000.dp, 0.dp),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer
-            ) {
-                DropdownMenuItem(
-                    text = {Text("Edit")},
-                    onClick = {
-                        onEditClick(toDo)
-                        menuState = false
-                    },
-                    leadingIcon = {Icon(painterResource(R.drawable.icons8_edit_property_50), null)}
-                )
-
-                DropdownMenuItem(
-                    text = {Text("Delete")},
-                    onClick = {
-                        onDeleteClick(toDo.id)
-                        menuState = false
-                    },
-                    leadingIcon = {Icon(painterResource(R.drawable.icons8_delete_trash_50), null)}
+            AnimatedVisibility(expandState) {
+                Text(
+                    text = toDo.detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (checked) Color.Gray else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .padding(start = 48.dp, end = 8.dp, bottom = 8.dp)
+                        .fillMaxWidth()
                 )
             }
         }
-
-        AnimatedVisibility(expandState) {
-            Text(
-                text = toDo.detail,
-                textAlign = TextAlign.Center,
-                color = if (checked) Color.Gray else Color.Unspecified,
-                modifier = Modifier
-                    .padding(8.dp)
-                    .fillMaxWidth()
-            )
-        }
-
-        HorizontalDivider()
-
     }
-
-
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -314,7 +312,6 @@ fun DatePickerComposable(
     onButtonClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -323,21 +320,20 @@ fun DatePickerComposable(
         DatePicker(
             state = datePickerState,
             colors = DatePickerDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                containerColor = MaterialTheme.colorScheme.surface
             )
         )
 
-        Column(
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(top = 24.dp)
-        ) {
-            Text("Select a day to show its todos!", fontWeight = FontWeight.Light, fontSize = 12.sp)
-        }
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        Text(
+            text = "Select a day to show its todos!",
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Light
+        )
 
         OutlinedButton(
-            {
-                onButtonClick()
-            },
+            onClick = onButtonClick,
             modifier = Modifier.padding(top = 16.dp)
         ) {
             Text("Show To-Dos")
@@ -345,29 +341,23 @@ fun DatePickerComposable(
     }
 }
 
-
-
-
 @Composable
 fun TopBarComposable(
     topBarTitle: String,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        horizontalArrangement = Arrangement.Center,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier.fillMaxWidth()
     ) {
         Text(
             text = topBarTitle,
-            fontSize = 36.sp,
+            style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            textAlign = TextAlign.Center
         )
     }
 }
-
-
 
 @Composable
 fun BottomNavComposable(
@@ -380,7 +370,8 @@ fun BottomNavComposable(
 
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.surface,
-        modifier = modifier.graphicsLayer(shadowElevation = 100f)
+        tonalElevation = 8.dp,
+        modifier = modifier
     ) {
         items.forEachIndexed { index, item ->
             NavigationBarItem(
@@ -388,7 +379,6 @@ fun BottomNavComposable(
                     Icon(
                         painter = painterResource(icons[index]),
                         contentDescription = item,
-                        tint = if (selectedItem == index) MaterialTheme.colorScheme.secondary else LocalContentColor.current,
                         modifier = Modifier.size(24.dp)
                     )
                 },
@@ -403,11 +393,6 @@ fun BottomNavComposable(
     }
 }
 
-
-
-
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
 @Composable
@@ -418,34 +403,27 @@ fun DatePickerPreview() {
     )
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun ToDoListItemPreview() {
     ToDoListItem(
         toDo = Task(1, "Preview task", "This is the task shown in this composable preview", "2025-08-22", false),
-        onCheckedChange = { task, completed ->
-
-        },
+        onCheckedChange = { _, _ -> },
         onDeleteClick = {},
         onEditClick = {}
     )
 }
-
 
 @Preview(showBackground = true)
 @Composable
 fun CurrentDayToDoListPreview() {
     CurrentDayToDoList(
         toDos = previewList,
-        onCheckedChange = { task, completed ->
-
-        },
+        onCheckedChange = { _, _ -> },
         onDeleteClick = {},
         onEditClick = {}
     )
 }
-
 
 @Preview(showBackground = true)
 @Composable
@@ -453,26 +431,23 @@ fun CurrentDateComposablePreview() {
     CurrentDateComposable()
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun BottomNavComposablePreview() {
     BottomNavComposable({})
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun TopBarComposablePreview() {
-    TopBarComposable("X")
+    TopBarComposable("Home")
 }
-
 
 @Preview(showBackground = true)
 @Composable
 fun TasksProgressComposablePreview() {
     TasksProgressComposable(
         50,
-        ""
+        "10"
     )
 }

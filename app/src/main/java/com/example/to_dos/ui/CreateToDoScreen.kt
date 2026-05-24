@@ -1,7 +1,5 @@
 package com.example.to_dos.ui
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,16 +21,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.to_dos.extras.toFormattedDateString
@@ -56,49 +54,59 @@ fun CreateToDoScreen(
     modifier: Modifier = Modifier,
     date: LocalDateTime? = LocalDateTime.now(ZoneId.systemDefault())
 ) {
+    var dateDialogVisible by remember { mutableStateOf(false) }
+    var dateSelected by rememberSaveable { mutableStateOf(editScreen) }
+    var currentSelectedDate: LocalDateTime by remember { mutableStateOf(date ?: LocalDateTime.now(ZoneId.systemDefault())) }
+
+    var timeDialogVisible by remember { mutableStateOf(false) }
+    var timeSelected by rememberSaveable { mutableStateOf(editScreen) }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { TopBarComposable(topBarTitle) },
-                //colors = TopAppBarDefaults.topAppBarColors(Color(0xFFCCC2DC)),
-                modifier = modifier.graphicsLayer(shadowElevation = 10f)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             )
         },
         bottomBar = {
             Button(
-                onClick = { onDone() },
-                enabled = title.isNotEmpty() || detail.isNotEmpty(),
+                onClick = onDone,
+                enabled = title.isNotBlank(),
                 modifier = Modifier
                     .padding(16.dp)
                     .fillMaxWidth()
             ) {
-                Text("Done")
+                Text("Save Task")
             }
-        }
+        },
+        modifier = modifier
     ) { innerPadding ->
-        var dialogVisible by remember { mutableStateOf(false) }
-        var dateSelected by rememberSaveable { mutableStateOf(false) }
-        var selectedDate: LocalDateTime by rememberSaveable { mutableStateOf(date ?: LocalDateTime.now(ZoneId.systemDefault())) }
-
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .padding(innerPadding)
+                .padding(16.dp)
                 .fillMaxSize()
         ) {
             if (!editScreen) {
                 AnimatedVisibility(!dateSelected) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text("Task for today?")
-                        TextButton({
+                        TextButton(onClick = {
                             datePickerState.selectedDateMillis = LocalDateTime.now(ZoneId.systemDefault()).toMillisecondLong()
                             dateSelected = true
-                        }) { Text("Yes", fontWeight = FontWeight.Bold) }
-                        TextButton({ dialogVisible = true }) { Text("No", fontWeight = FontWeight.Bold) }
+                        }) {
+                            Text("Yes", fontWeight = FontWeight.Bold)
+                        }
+                        TextButton(onClick = { dateDialogVisible = true }) {
+                            Text("No", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -106,18 +114,21 @@ fun CreateToDoScreen(
             AnimatedVisibility(dateSelected || editScreen) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceAround
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = selectedDate.toFormattedDateString()
+                        text = "Date: ${currentSelectedDate.toFormattedDateString()}",
+                        style = MaterialTheme.typography.bodyLarge
                     )
-                    TextButton({ dialogVisible = true }) { Text("Change date", fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = { dateDialogVisible = true }) {
+                        Text("Change Date", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
 
             OutlinedTextField(
                 value = title,
-                onValueChange = { onTitleChange(it) },
+                onValueChange = onTitleChange,
                 label = { Text("Title") },
                 singleLine = true,
                 modifier = Modifier
@@ -126,28 +137,28 @@ fun CreateToDoScreen(
 
             OutlinedTextField(
                 value = detail,
-                onValueChange = { onDetailChange(it) },
-                label = { Text("Task Detail") },
+                onValueChange = onDetailChange,
+                label = { Text("Task Details (Optional)") },
                 modifier = Modifier
                     .height(180.dp)
                     .widthIn(min = 280.dp, max = 320.dp)
             )
 
-            if (dialogVisible) {
+            if (dateDialogVisible) {
                 DatePickerDialog(
-                    onDismissRequest = { dialogVisible = false },
+                    onDismissRequest = { dateDialogVisible = false },
                     confirmButton = {
-                        TextButton(
-                            {
-                                selectedDate = datePickerState.selectedDateMillis.toLocalDateTime()
-                                onDateSelected()
-                                dateSelected = true
-                                dialogVisible = !dialogVisible
-                            }
-                        ) { Text("OK") }
+                        TextButton(onClick = {
+                            currentSelectedDate = datePickerState.selectedDateMillis.toLocalDateTime()
+                            onDateSelected()
+                            dateSelected = true
+                            dateDialogVisible = false
+                        }) {
+                            Text("OK")
+                        }
                     },
                     dismissButton = {
-                        TextButton({ dialogVisible = false }) {
+                        TextButton(onClick = { dateDialogVisible = false }) {
                             Text("Cancel")
                         }
                     }
@@ -161,24 +172,13 @@ fun CreateToDoScreen(
                 }
             }
 
+            if (timeDialogVisible) {
+                TimePickerDialog(
+                    title = {},
+                    onDismissRequest = {},
+                    confirmButton = {}
+                ) { }
+            }
         }
     }
 }
-
-
-
-
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//fun CreateToDoScreenPreview() {
-//    CreateToDoScreen(
-//        title = "",
-//        detail = "",
-//        topBarTitle = "Create To-Do",
-//        onDone = {},
-//        onTitleChange = {},
-//        onDetailChange = {},
-//        datePickerState = DatePickerState,
-//        onDateSelected = {},
-//    )
-//}

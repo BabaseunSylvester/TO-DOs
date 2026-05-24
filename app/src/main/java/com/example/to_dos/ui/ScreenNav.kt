@@ -1,7 +1,5 @@
 package com.example.to_dos.ui
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -23,13 +21,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.to_dos.data.Task
-import com.example.to_dos.extras.toCurrentTimeZone
 import com.example.to_dos.extras.toLocalDateTime
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
-import kotlin.collections.listOf
 
 enum class Routes {
     MainScreen, CreateToDoScreen, DatedTasksScreen, EditToDoScreen
@@ -40,8 +34,9 @@ enum class Routes {
 fun NavigationComposable(
     modifier: Modifier = Modifier
 ) {
-    var createScreenOpen by rememberSaveable { mutableStateOf(false) }
+    var isCreateScreenOpen by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
+    
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = System.currentTimeMillis()
     )
@@ -56,43 +51,36 @@ fun NavigationComposable(
         }
     )
 
-    val selectedDate = if (createScreenOpen) createEditDatePickerState.selectedDateMillis else datePickerState.selectedDateMillis
+    val currentMillis = if (isCreateScreenOpen) createEditDatePickerState.selectedDateMillis else datePickerState.selectedDateMillis
     val appViewModel = viewModel<AppViewModel>(factory = AppViewModel.Factory)
 
-    LaunchedEffect(selectedDate) {
-        appViewModel.onDateChange(selectedDate.toLocalDateTime())
+    LaunchedEffect(currentMillis) {
+        appViewModel.onDateChange(currentMillis.toLocalDateTime())
     }
 
-    val currentListState = appViewModel.currentTasksListState.collectAsState().value
-    val datedListState = appViewModel.datedTasksList.collectAsState().value
+    val currentListState by appViewModel.currentTasksListState.collectAsState()
+    val datedListState by appViewModel.datedTasksList.collectAsState()
 
-    val checkedTasksState = appViewModel.checkedTasksState.collectAsState().value
-    val allTasksState = appViewModel.allTasksState.collectAsState().value
+    val checkedTasksState by appViewModel.checkedTasksState.collectAsState()
+    val allTasksState by appViewModel.allTasksState.collectAsState()
 
-    val datedCheckedTasksState =
-        appViewModel.datedCheckedCount.collectAsState().value
-    val datedAllTasksState = appViewModel.datedTasksCount.collectAsState().value
+    val datedCheckedCount by appViewModel.datedCheckedCount.collectAsState()
+    val datedTasksCount by appViewModel.datedTasksCount.collectAsState()
 
-//    val progress by rememberSaveable { derivedStateOf { if (allTasksState.allTasks == 0) 0 else 100 * checkedTasksState.checkedTasks / allTasksState.allTasks } }
+    var datedTasks by rememberSaveable { mutableStateOf(listOf<Task>()) }
+    var datedCheckedCountValue by rememberSaveable { mutableIntStateOf(0) }
+    var datedTotalCountValue by rememberSaveable { mutableIntStateOf(0) }
 
-
-    var x by rememberSaveable { mutableStateOf(listOf<Task>()) }
-    var y by rememberSaveable { mutableIntStateOf(0) }
-    var z by rememberSaveable { mutableIntStateOf(0) }
-
-
-    lateinit var currentEdit: Task
-
-    val titleState = appViewModel.titleState.collectAsState().value
-    val detailState = appViewModel.detailState.collectAsState().value
-    val currentEditState = appViewModel.currentEditState.collectAsState().value
+    val titleState by appViewModel.titleState.collectAsState()
+    val detailState by appViewModel.detailState.collectAsState()
+    val currentEditState by appViewModel.currentEditState.collectAsState()
 
     NavHost(
         navController = navController,
         startDestination = Routes.MainScreen.name,
         enterTransition = {
             slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                towards = AnimatedContentTransitionScope.SlideDirection.Start,
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessMediumLow
@@ -101,7 +89,7 @@ fun NavigationComposable(
         },
         exitTransition = {
             slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                towards = AnimatedContentTransitionScope.SlideDirection.End,
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessMediumLow
@@ -120,26 +108,22 @@ fun NavigationComposable(
                 },
                 onFabClick = {
                     navController.navigate(Routes.CreateToDoScreen.name)
-                    createScreenOpen = !createScreenOpen
+                    isCreateScreenOpen = !isCreateScreenOpen
                 },
                 onDateButtonClick = {
-                    x = datedListState.tasks
-                    y = datedCheckedTasksState.checkedState
-                    z = datedAllTasksState.allTasks
+                    datedTasks = datedListState.tasks
+                    datedCheckedCountValue = datedCheckedCount.checkedState
+                    datedTotalCountValue = datedTasksCount.allTasks
                     navController.navigate(Routes.DatedTasksScreen.name)
                 },
                 onDeleteClick = { id -> appViewModel.deleteTask(id) },
                 onEditClick = { toDo ->
-                    currentEdit = toDo
-                    currentEditState.title = currentEdit.name
-                    currentEditState.detail = currentEdit.detail
-                    currentEditState.id = currentEdit.id
+                    appViewModel.prepareEditTask(toDo)
                     navController.navigate(Routes.EditToDoScreen.name)
-                    createScreenOpen = !createScreenOpen
+                    isCreateScreenOpen = !isCreateScreenOpen
                 }
             )
         }
-
 
         composable(route = Routes.CreateToDoScreen.name) {
             CreateToDoScreen(
@@ -153,12 +137,11 @@ fun NavigationComposable(
                 onDetailChange = { appViewModel.onDetailChange(it) },
                 onDone = {
                     appViewModel.onCreateToDoDone()
-                    navController.popBackStack(route = Routes.MainScreen.name, inclusive = false)
-                    createScreenOpen = !createScreenOpen
+                    navController.popBackStack()
+                    isCreateScreenOpen = !isCreateScreenOpen
                 }
             )
         }
-
 
         composable(route = Routes.EditToDoScreen.name) {
             CreateToDoScreen(
@@ -166,24 +149,22 @@ fun NavigationComposable(
                 detail = currentEditState.detail,
                 topBarTitle = "Edit To-Do",
                 editScreen = true,
-                date = currentEditState.date,
                 datePickerState = createEditDatePickerState,
                 onDateSelected = {},
                 onTitleChange = { appViewModel.onEditTitleChange(it) },
                 onDetailChange = { appViewModel.onEditDetailChange(it) },
                 onDone = {
                     appViewModel.editTask()
-                    navController.popBackStack(route = Routes.MainScreen.name, inclusive = false)
-                    createScreenOpen = !createScreenOpen
+                    navController.popBackStack()
+                    isCreateScreenOpen = !isCreateScreenOpen
                 }
             )
         }
 
-
         composable(route = Routes.DatedTasksScreen.name) {
             DatedTasksScreen(
-                toDos = x,
-                progress = if (z == 0) 0 else 100 * y / z,
+                toDos = datedTasks,
+                progress = if (datedTotalCountValue == 0) 0 else 100 * datedCheckedCountValue / datedTotalCountValue,
                 onAddToTodayClick = { title, detail ->
                     appViewModel.addToCurrentDay(title, detail)
                 }
@@ -191,7 +172,3 @@ fun NavigationComposable(
         }
     }
 }
-
-
-
-

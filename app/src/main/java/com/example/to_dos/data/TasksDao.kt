@@ -9,8 +9,8 @@ interface TasksDao {
     /**
      * Gets all tasks for the particular date @param
      */
-    @Query("SELECT * FROM tasks WHERE date = :date")
-    fun getAllTasks(date: String?): Flow<List<Task>>
+    @Query("SELECT * FROM tasks WHERE date LIKE :dateQuery || '%'")
+    fun getAllTasks(dateQuery: String?): Flow<List<Task>>
 
     /**
      * Adds a new task with the @params to the tasks table
@@ -35,10 +35,10 @@ interface TasksDao {
     suspend fun editTask(id: Int, name: String, detail: String, date: String)
 
 
-    @Query ("SELECT COUNT() FROM tasks WHERE date = :date AND completed = 1")
-    fun getCheckedTasksCount(date: String?): Flow<Int>
+    @Query ("SELECT COUNT() FROM tasks WHERE date LIKE :dateQuery || '%' AND completed = 1")
+    fun getCheckedTasksCount(dateQuery: String?): Flow<Int>
 
 
-    @Query ("SELECT COUNT() FROM tasks WHERE date = :date")
-    fun getAllTasksCount(date: String?): Flow<Int>
+    @Query ("SELECT COUNT() FROM tasks WHERE date LIKE :dateQuery || '%'")
+    fun getAllTasksCount(dateQuery: String?): Flow<Int>
 }
